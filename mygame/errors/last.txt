@@ -1,28 +1,23 @@
 * EXCEPTION:
-* ERROR: Geometry::vec2_angle for v -100.0.
-* ERROR:
-** method_missing: y
-** instance:       -100.0
-** on class:       Float
-** with modules:   [NumericDeprecated, ValueType, Comparable, PP::ObjectMixin, Kernel]
-** with values:    -100.0
-** given args:     [[]]
-** exception:      can't define singleton
-** backtrace:
-app/shooter.rb:85:in fire
-app/shooter.rb:47:in update
-app/main.rb:305:in move_enemies
-app/main.rb:304:in move_enemies
-app/main.rb:268:in calc_enemies
-app/main.rb:77:in tick
-app/main.rb:791:in tick
+* ERROR: :enemy_death_loc method missing on ~Game~.
 
+#+begin_src ~Game#inspect~
+#<Game:0x2316183f7d0 @player={:x=>125.389496256768, :y=>-35.25642266290366, :w=>20, :h=>20, :anchor_x=>0.5, :anchor_y=>0.5, :path=>"sprites/circle/solid.png", :r=>50, :g=>255, :b=>50, :vx=>-2.888904773448614, :vy=>-2.90642011489843, :aim_dir=>{:x=>0.3064007186855472, :y=>0.95190262085414}, :aim_deviation=>0.2, :health=>10, :health_perc=>1.0, :cooldown=>-414.0, :boost_cooldown=>-414.0, :score=>0, :rect=>{:x=>128.2784010302166, :y=>-32.35000254800522, :w=>20, :h=>20, :anchor_x=>0.5, :anchor_y=>0.5}, :next_rect=>{:x=>125.389496256768, :y=>-35.25642266290366, :w=>20, :h=>20, :anchor_x=>0.5, :anchor_y=>0.5}, :prev_rect=>{:x=>131.1673058036652, :y=>-29.4435824331068, :w=>20, :h=>20, :anchor_x=>0.5, :anchor_y=>0.5}}, @enemies=[#<Pursuer:0x23161822ca0 @h=32, @x=698.4534320127764, @angle=-125.7720822547482, @anchor_x=0.5, @anchor_y=0.5, @ai_state=:flock, @avoidance_radius=64, @disengage_angle=90, @squad=0, @detection_range=480, @w=16, @velocity={:x=>0.5701430288532438, :y=>-0.2497462114140864}, @detection_angle=20, @y=-1007.501731321596, @windup_time=48.0>, #<Pursuer:0x23161822700 @h=32, @x=1029.919226198972, @angle=-128.5948849850318, @anchor_x=0.5, @anchor_y=0.5, @ai_state=:flock, @avoidance_radius=64, @disengage_angle=90, @squad=0, @detection_range=480, @w=16, @velocity={:x=>1.01728231537852, :y=>-0.7773108442802226}, @detection_angle=20, @y=-833.6520780163688, @windup_time=48.0>, #<Pursuer:0x23161822160 @h=32, @x=922.0436773979734, @angle=-118.8463585840144, @anchor_x=0.5, @anchor_y=0.5, @ai_state=:flock, @avoidance_radius=64, @disengage_angle=90, @squad=0, @detection_range=480, @w=16, @velocity={:x=>0.9755642142560456, :y=>-0.4222873261618438}, @detection_angle=20, @y=-803.443206502913, @windup_time=48.0>, #<Pursuer:0x23161821bc0 @h=32, @x=832.796827050075, @angle=-98.59238831364732, @anchor_x=0.5, @anchor_y=0.5, @ai_state=:flock, @avoidance_radius=64, @disengage_angle=90, @squad=0, @detection_range=480, @w=16, @velocity={:x=>0.753494977388881, :y=>0.08368771163150642}, @detection_angle=20, @y=-685.2666997704916, @windup_time=48.0>, #<Pursuer:0x2316181cb20 @h=32, @x=187.2133999269324, @angle=-217.1747791230512, @anchor_x=0.5, @anchor_y=0.5, @ai_state=:flock, @avoidance_radius=64, @disengage_angle=90, @squad=1, @detection_range=480, @w=16, @velocity={:x=>-5.119549543857784, :y=>-6.79017786349777}, @detection_angle=20, @y=-26.6850513160996, @windup_time=48.0>, #<Pursuer:0x2316181c1f0 @h=32, @x=117.2408610851202, @angle=-220.3591267387708, @anchor_x=0.5, @anchor_y=0.5, @ai_state=:flock, @avoidance_radius=64, @disengage_angle=90, @squad=1, @detection_range=480, @w=16, @velocity={:x=>-6.04059107834886, :y=>-7.005478359924986}, @detection_angle=20, @y=-10.06216889297428, @windup_time=48.0>, #<Pursuer:0x2316181b830 @h=32, @x=207.4949563575598, @angle=-202.7629538201246, @anchor_x=0.5, @anchor_y=0.5, @ai_state=:flock, @avoidance_radius=64, @disengage_angle=90, @squad=1, @detection_range=480, @w=16, @velocity={:x=>-3.336220868941318, :y=>-8.02900989491996}, @detection_angle=20, @y=100.0414322448064, @windup_time=48.0>, #<Pursuer:0x2316181ac00 @h=32, @x=131.675181333829, @angle=-205.9875814374952, @anchor_x=0.5, @anchor_y=0.5, @ai_state=:flock, @avoidance_radius=64, @disengage_angle=90, @squad=1, @detection_range=480, @w=16, @velocity={:x=>-3.919002483527386, :y=>-8.146429732671308}, @detection_angle=20, @y=106.3034837386392, @windup_time=48.0>], @spawn_timer=67.0, @world_matrix=nil, @args=#<GTK::Args:0x2314f2f92b0>, @camera_matrix=nil, @bullets=[], @time_factor=1.0, @camera=#<Camera:0x2316183f590>, @inputs=#<GTK::Inputs:0x2314f2f9220>, @outputs=#<GTK::TopLevelOutputs:0x2314f2f4cf0>, @cursor_in_scene={:x=>197.0586700439454, :y=>181.3313446044922, :w=>0.0, :h=>0.0}, @effects=[]>
+#+end_src ~Game#inspect~
 
+** Did you mean?
+Here's a list of methods that kind of look like :enemy_death_loc.
+*** :enemies
+*** :enemies=
+
+The method named
+  :enemy_death_loc
+doesn't exist on [Game, #<Class:#<Game:0x2316183f7d0>>, AttrDR].
+
+(suggestions above)
 ** Backtrace:
-*** app/shooter.rb:85:in fire
-*** app/shooter.rb:47:in update
-*** app/main.rb:305:in move_enemies
-*** app/main.rb:304:in move_enemies
-*** app/main.rb:268:in calc_enemies
-*** app/main.rb:77:in tick
-*** app/main.rb:791:in tick
+*** app/main.rb:575:in kill_enemy
+*** app/main.rb:534:in damage_calc
+*** app/main.rb:502:in calc_attacks
+*** app/main.rb:78:in tick
+*** app/main.rb:801:in tick

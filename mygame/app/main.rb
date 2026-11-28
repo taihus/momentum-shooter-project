@@ -281,7 +281,7 @@ class Game
     angle += 90
     $squad_size.times do
       # new_enemy = Pursuer.new(ordinal, $squad_id)
-      new_enemy = Shooter.new(ordinal, $squad_id)
+      new_enemy = Pursuer.new(ordinal, $squad_id)
       @enemies << new_enemy
       # puts("spawning #{new_enemy}")
       delta_x = 50.0 * Numeric.rand(1..4) * angle.vector_x
@@ -531,29 +531,16 @@ class Game
   def damage_calc
     enemy_collision = Geometry.find_intersect_rect(@player, (@enemies.reject { |e| e.is_a? Shooter } ))
     if enemy_collision
-      @enemies.delete enemy_collision
+      kill_enemy enemy_collision
       @player.health -= 1
     end
-    # @enemies.each do |enemy|
-    #   if Geometry.intersect_rect?(@player, enemy.getRect)
-    #     @enemies.delete enemy
-    #     @player.health -= 1
-    #   end
-    # end
 
     @bullets.each do |bullet|
       if bullet.faction == :player
         enemy_death_loc = Geometry.find_intersect_rect(bullet, @enemies)
         next if !enemy_death_loc
-        @effects << spawn_explosion(enemy_death_loc)
-        Numeric.rand(3..5).times do 
-          bullet_vel = { x: bullet.vx, y: bullet.vy }
-          spark_angle = Geometry.vec2_angle(bullet_vel) + Numeric.rand(-20.0..20.0)
-          spark_speed = Geometry.vec2_magnitude(bullet_vel) * Numeric.rand(0.15..0.25)
-          @effects << spawn_spark(bullet, spark_angle, spark_speed)
-        end
-        spawn_enemy_debris enemy_death_loc
-        @enemies.delete enemy_death_loc
+        bullet_impact bullet
+        kill_enemy enemy_death_loc
         # bullet.kills ||= 0
         # bullet.kills += 1
         bullet.killed ||= true
@@ -565,12 +552,7 @@ class Game
         player_damage_loc = Geometry.find_intersect_rect(bullet, @player)
         next if !player_damage_loc
 
-        Numeric.rand(3..5).times do 
-          bullet_vel = { x: bullet.vx, y: bullet.vy }
-          spark_angle = Geometry.vec2_angle(bullet_vel) + Numeric.rand(-20.0..20.0)
-          spark_speed = Geometry.vec2_magnitude(bullet_vel) * Numeric.rand(0.15..0.25)
-          @effects << spawn_spark(bullet, spark_angle, spark_speed)
-        end
+        bullet_impact bullet
         bullet.killed ||= true
         @player.health -= 1
       end
@@ -578,6 +560,21 @@ class Game
     @bullets.reject!{ |bullet| bullet.killed }
 
     @player.health_perc = @player.health_perc.lerp(@player.health.fdiv(10), 0.1)
+  end
+
+  def bullet_impact bullet
+    Numeric.rand(3..5).times do 
+      bullet_vel = { x: bullet.vx, y: bullet.vy }
+      spark_angle = Geometry.vec2_angle(bullet_vel) + Numeric.rand(-20.0..20.0)
+      spark_speed = Geometry.vec2_magnitude(bullet_vel) * Numeric.rand(0.15..0.25)
+      @effects << spawn_spark(bullet, spark_angle, spark_speed)
+    end
+  end
+  
+  def kill_enemy enemy
+    @effects << spawn_explosion(enemy)
+    spawn_enemy_debris enemy
+    @enemies.delete enemy
   end
 
   def spawn_enemy_debris enemy_death_loc
