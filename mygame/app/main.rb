@@ -281,7 +281,7 @@ class Game
     angle += 90
     $squad_size.times do
       # new_enemy = Pursuer.new(ordinal, $squad_id)
-      new_enemy = Pursuer.new(ordinal, $squad_id)
+      new_enemy = Shooter.new(ordinal, $squad_id)
       @enemies << new_enemy
       # puts("spawning #{new_enemy}")
       delta_x = 50.0 * Numeric.rand(1..4) * angle.vector_x

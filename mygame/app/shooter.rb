@@ -68,7 +68,8 @@ class Shooter
       @ai_state = :patrol if (distance_to_player > @detection_range)
     when :tracking_target
       @ai_state = :patrol if (distance_to_player > @detection_range)
-      @ai_state = :firing if Geometry.angle_delta(@angle,Geometry.angle({x: @x, y: @y}, player)).abs < 3.0
+      # @ai_state = :firing if Geometry.angle_delta(@angle,Geometry.angle({x: @x, y: @y}, player)).abs < 3.0
+      @ai_state = :firing if can_fire? player
     when :patrol
       @ai_state = :tracking_target if (distance_to_player < @detection_range)
     else
@@ -113,6 +114,16 @@ class Shooter
     @velocity.y += bullet_dir.y * -0.5
 
     @recovery_time = 12
+  end
+
+  # Firing solution alg:
+  # Find intersection of rays projected along player vel. vector and self's angle
+  # Divide player distance to intersect by player vel. mag. to find travel time
+  # Divide self distance to intersect by bullet vel. mag. to find travel time
+  # If travel times are within a tolerance, return true
+  # Else return false
+  def can_fire? player
+    return false
   end
 
   def getSquad enemies
