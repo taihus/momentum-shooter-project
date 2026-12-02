@@ -22,6 +22,7 @@ class Shooter
     @aim_deviation = 0.5
     @recovery_time = 12
     # puts("spawned #{@x}, #{@y}")
+    @bullet_speed = 40
   end
 
   def getSprite
@@ -64,12 +65,12 @@ class Shooter
 
     case @ai_state
     when :firing
-      @ai_state = :tracking_target if Geometry.angle_delta(@angle,Geometry.angle({x: @x, y: @y}, player)).abs > 3.0
-      @ai_state = :patrol if (distance_to_player > @detection_range)
+      @ai_state = :tracking_target if Geometry.angle_delta(@angle,calc_target_angle(player)).abs > 3.0
+      # @ai_state = :patrol if (distance_to_player > @detection_range )
     when :tracking_target
       @ai_state = :patrol if (distance_to_player > @detection_range)
       # @ai_state = :firing if Geometry.angle_delta(@angle,Geometry.angle({x: @x, y: @y}, player)).abs < 3.0
-      @ai_state = :firing if can_fire? player
+      @ai_state = :firing if Geometry.angle_delta(@angle,calc_target_angle(player)).abs < 3.0
     when :patrol
       @ai_state = :tracking_target if (distance_to_player < @detection_range)
     else
@@ -81,7 +82,6 @@ class Shooter
   def fire game
     return if @recovery_time > 0
 
-    bullet_speed = 40.0
     momentum_quotient = 5.0
     bullet_angle = @angle + Numeric.rand((@aim_deviation * -1.0)..@aim_deviation)
     bullet_dir = Geometry.angle_vec2(bullet_angle)
@@ -90,12 +90,11 @@ class Shooter
       y: @y + @h * bullet_dir.y * 0.5,
       anchor_x: 0.5, anchor_y: 0.5,
       w: 5, h: 5, path: "sprites/circle/solid.png", r: 232, g: 232, b: 232,
-      vx: bullet_dir.x * bullet_speed + @velocity.x / momentum_quotient,
-      vy: bullet_dir.y * bullet_speed + @velocity.y / momentum_quotient,
+      vx: bullet_dir.x * @bullet_speed + @velocity.x / momentum_quotient,
+      vy: bullet_dir.y * @bullet_speed + @velocity.y / momentum_quotient,
       lifetime: 3.seconds, faction: :enemy
     }
     bullet_vel = { x: bullet.vx, y: bullet.vy }
-    bullet_speed = Geometry.vec2_magnitude(bullet_vel)
     bullet.tracer = {
                 x: bullet.x,
                 y: bullet.y,
@@ -103,7 +102,7 @@ class Shooter
                 angle: Geometry.vec2_angle(bullet_vel),
                 angle_anchor_x: 1.0, angle_anchor_y: 0.5,
                 # rotation: (Geometry.vec2_angle(bullet_vel) + 90).to_radians,
-                w: 1.5 * bullet_speed, h: 5, path: "sprites/circle/solid.png", r: 255, g: 255, b: 96, a: 120
+                w: 1.5 * @bullet_speed, h: 5, path: "sprites/circle/solid.png", r: 255, g: 255, b: 96, a: 120
               }
     # print dir
     game.bullets << bullet
@@ -123,7 +122,25 @@ class Shooter
   # If travel times are within a tolerance, return true
   # Else return false
   def can_fire? player
-    return false
+    aim_angle = calc_target_angle player
+
+    return Geometry.angle_delta(@angle,aim_angle).abs > 3.0
+  end
+
+  def calc_target_angle target
+    aim_point = nil
+    if (Geometry.vec2_magnitude(target.velocity) < 0.001)
+      puts("aiming at still target")
+      aim_point = {x: target.x, y: target.y}
+    else
+      puts("aiming at moving target")
+      bullet_vel_line = {x: @x, y: @y, x2: @x + @bullet_speed * @angle.vector_x * 3, y2: @x + @bullet_speed * angle.vector_y * 3}
+      target_vel_line = {x: target.x, y: target.y, x2: target.x + target.velocity.x * 3, y2: target.y + target.velocity.y * 3}
+      aim_point = Geometry.line_intersect(bullet_vel_line, target_vel_line)
+      puts("aiming at point (nil means player) #{aim_point}")
+      aim_point = {x: target.x, y: target.y} if !aim_point
+    end
+    return Geometry.angle({x: @x, y: @y},aim_point)
   end
 
   def getSquad enemies

@@ -42,8 +42,9 @@ class Game
                 anchor_y: 0.5,
                 path: 'sprites/circle/solid.png',
                 r: 50, g: 255, b: 50,
-                vx: 0,
-                vy: 0,
+                # vx: 0,
+                # vy: 0,
+                velocity: {x: 0, y: 0},
                 aim_dir: { x: 0, y: 0},
                 aim_deviation: 1.5, # should be half the cone
                 health: 10,
@@ -345,23 +346,23 @@ class Game
   
   def calc_player_rect
     @player.rect      = current_player_rect
-    @player.next_rect = @player.rect.merge x: @player.x + @player.vx,
-                                         y: @player.y + @player.vy
-    @player.prev_rect = @player.rect.merge x: @player.x - @player.vx,
-                                         y: @player.y - @player.vy
+    @player.next_rect = @player.rect.merge x: @player.x + @player.velocity.x,
+                                         y: @player.y + @player.velocity.y
+    @player.prev_rect = @player.rect.merge x: @player.x - @player.velocity.x,
+                                         y: @player.y - @player.velocity.y
   end
 
   def calc_below
-    return unless @player.vy < 0
+    return unless @player.velocity.y < 0
     tiles_below = find_tiles { |t| t.rect.top <= @player.prev_rect.y }
     collision = find_colliding_tile tiles_below, (@player.rect.merge y: @player.next_rect.y)
     return unless collision
     @player.y  = collision.rect.top + (@player.rect.h * 0.5)
-    @player.vy = 0
+    @player.velocity.y = 0
   end
 
   def calc_left
-    return unless @player.vx < 0
+    return unless @player.velocity.x < 0
     tiles_left = find_tiles { |t| t.rect.right <= @player.prev_rect.x }
     # puts("player prev rect")
     # puts(@player.prev_rect)
@@ -372,11 +373,11 @@ class Game
     return unless collision
     # puts("colliding left")
     @player.x  = collision.rect.right + (@player.rect.w * 0.5)
-    @player.vx = 0
+    @player.velocity.x = 0
   end
 
   def calc_right
-    return unless @player.vx > 0
+    return unless @player.velocity.x > 0
     # puts("player prev rect")
     # puts(@player.prev_rect)
     # puts("player prev rect right")
@@ -393,16 +394,16 @@ class Game
     return unless collision
     # puts("colliding right")
     @player.x  = collision.rect.left - (@player.rect.w * 0.5)
-    @player.vx = 0
+    @player.velocity.x = 0
   end
 
   def calc_above
-    return unless @player.vy > 0
+    return unless @player.velocity.y > 0
     tiles_above = find_tiles { |t| t.rect.y >= @player.prev_rect.y }
     collision = find_colliding_tile tiles_above, (@player.rect.merge y: @player.next_rect.y)
     # puts(collision)
     return unless collision
-    @player.vy = 0
+    @player.velocity.y = 0
     @player.y  = collision.rect.bottom - (@player.rect.h * 0.5)
   end
 
@@ -422,8 +423,11 @@ class Game
     end
 
     if dir
-      @player.vx += dir.x * 0.75 * boost * time_factor
-      @player.vy += dir.y * 0.75 * boost * time_factor
+      # @player.velocity.x += dir.x * 0.75 * boost * time_factor
+      # @player.velocity.y += dir.y * 0.75 * boost * time_factor
+      @player.velocity = Geometry.vec2_add(
+        @player.velocity, 
+        Geometry.vec2_scale(dir, 0.75 * boost * time_factor))
     end
 
     friction_factor = 0.13;
@@ -432,16 +436,17 @@ class Game
       friction_factor = 0.0;
     end
 
-    @player.vx = @player.vx * (1.0 - friction_factor * time_factor)
-    @player.vy = @player.vy * (1.0 - friction_factor * time_factor)
+    # @player.vx = @player.vx * (1.0 - friction_factor * time_factor)
+    # @player.vy = @player.vy * (1.0 - friction_factor * time_factor)
+    @player.velocity = Geometry.vec2_scale(@player.velocity, 1.0 - friction_factor * time_factor)
   end
 
   # Idea: normal movement doesn't work when boost mode is enabled?
   # idea: movement works differently in boost mode?
   # or do we just clamp the max speed attainable with walking?
   def move_player
-    @player.x += @player.vx * @time_factor
-    @player.y += @player.vy * @time_factor
+    @player.x += @player.velocity.x * @time_factor
+    @player.y += @player.velocity.y * @time_factor
     # @player.x = @player.x.clamp @player.w * 0.5, $world.w - (@player.w * 0.5)
     # @player.y = @player.y.clamp @player.h * 0.5, $world.h - (@player.h * 0.5)
   end
@@ -471,8 +476,8 @@ class Game
       y: @player.y + @player.h * bullet_dir.y * 0.5,
       anchor_x: 0.5, anchor_y: 0.5,
       w: 5, h: 5, path: "sprites/circle/solid.png", r: 232, g: 232, b: 232,
-      vx: bullet_dir.x * bullet_speed + @player.vx / player_momentum_quotient,
-      vy: bullet_dir.y * bullet_speed + @player.vy / player_momentum_quotient,
+      vx: bullet_dir.x * bullet_speed + @player.velocity.x / player_momentum_quotient,
+      vy: bullet_dir.y * bullet_speed + @player.velocity.y / player_momentum_quotient,
       lifetime: 3.seconds, faction: :player
     }
     bullet_vel = { x: bullet.vx, y: bullet.vy }
@@ -491,9 +496,9 @@ class Game
 
     @player.aim_deviation = @player.aim_deviation.lerp(10.0, 0.05)
 
-    @player.vx += bullet_dir.x * 2.0 * -1
-    @player.vy += bullet_dir.y * 2.0 * -1
-
+    # @player.velocity.x += bullet_dir.x * 2.0 * -1
+    # @player.velocity.y += bullet_dir.y * 2.0 * -1
+    @player.velocity = Geometry.vec2_add(@player.velocity, Geometry.vec2_scale(bullet_dir, 2.0 * -1.0))
     @player.cooldown = 5
   end
 
