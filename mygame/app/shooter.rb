@@ -42,17 +42,30 @@ class Shooter
     @aim_deviation = 0.2 if @aim_deviation < 0.2
     
     @recovery_time -= 1
-    player_direction = Geometry.angle({x: @x, y: @y}, player)
+    if (@ai_state == :patrol)
+      target_angle = Geometry.angle({x: @x, y: @y}, player)
+    else
+      target_angle =  calc_target_angle(player)
+    end
+
     case @ai_state
     when :firing
       fire game
-      @angle += 0.5 * Geometry.angle_turn_direction(@angle, player_direction) * game.time_factor
+      if Geometry.angle_delta(@angle, target_angle) < 10 * game.time_factor
+        @angle = target_angle
+      else
+        @angle += 10 * Geometry.angle_turn_direction(@angle, target_angle) * game.time_factor
+      end
       @velocity = Geometry.vec2_scale(@velocity, 0.95)
     when :tracking_target
-      @angle += 5 * Geometry.angle_turn_direction(@angle, player_direction) * game.time_factor
+      if Geometry.angle_delta(@angle, target_angle) < 10 * game.time_factor
+        @angle = target_angle
+      else
+        @angle += 10 * Geometry.angle_turn_direction(@angle, target_angle) * game.time_factor
+      end
       @velocity = Geometry.vec2_scale(@velocity, 0.95)
     when :patrol
-      @angle += 2 * Geometry.angle_turn_direction(@angle, player_direction) * game.time_factor
+      @angle += 2 * Geometry.angle_turn_direction(@angle, target_angle) * game.time_factor
       @velocity = Geometry.vec2_scale(Geometry.angle_vec2(@angle),3)
     else
       puts("oh no")
@@ -70,7 +83,7 @@ class Shooter
     when :tracking_target
       @ai_state = :patrol if (distance_to_player > @detection_range)
       # @ai_state = :firing if Geometry.angle_delta(@angle,Geometry.angle({x: @x, y: @y}, player)).abs < 3.0
-      @ai_state = :firing if Geometry.angle_delta(@angle,calc_target_angle(player)).abs < 3.0
+      @ai_state = :firing if Geometry.angle_delta(@angle,calc_target_angle(player)).abs < 0.1
     when :patrol
       @ai_state = :tracking_target if (distance_to_player < @detection_range)
     else
@@ -130,14 +143,14 @@ class Shooter
   def calc_target_angle target
     aim_point = nil
     if (Geometry.vec2_magnitude(target.velocity) < 0.001)
-      puts("aiming at still target")
+      # puts("aiming at still target")
       aim_point = {x: target.x, y: target.y}
     else
-      puts("aiming at moving target")
+      # puts("aiming at moving target")
       bullet_vel_line = {x: @x, y: @y, x2: @x + @bullet_speed * @angle.vector_x * 3, y2: @x + @bullet_speed * angle.vector_y * 3}
       target_vel_line = {x: target.x, y: target.y, x2: target.x + target.velocity.x * 3, y2: target.y + target.velocity.y * 3}
       aim_point = Geometry.line_intersect(bullet_vel_line, target_vel_line)
-      puts("aiming at point (nil means player) #{aim_point}")
+      # puts("aiming at point (nil means player) #{aim_point}")
       aim_point = {x: target.x, y: target.y} if !aim_point
     end
     return Geometry.angle({x: @x, y: @y},aim_point)
